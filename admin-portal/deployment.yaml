@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pulseloyalty-admin-portal-deployment
+  namespace: pulseloyalty-apps
+  labels:
+    app: pulseloyalty-admin-portal
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pulseloyalty-admin-portal
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+  template:
+    metadata:
+      labels:
+        app: pulseloyalty-admin-portal
+        version: v1
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 2000
+      containers:
+      - name: admin-portal
+        image: 424227904666.dkr.ecr.us-east-1.amazonaws.com/pulse-admin-portal:aug11
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 4200
+          name: http
+        lifecycle:
+          preStop:
+            exec:
+              command: ["/bin/sh", "-c", "sleep 15"]
+        resources:
+          requests:
+            cpu: "1000m"
+            memory: "1024Mi"
+          limits:
+            cpu: "1500m"
+            memory: "2048Mi"
+        startupProbe:
+          httpGet:
+            path: /
+            port: 4200
+          failureThreshold: 30
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 4200
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 4200
+          initialDelaySeconds: 5
+          periodSeconds: 5
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values: ["pulseloyalty-admin-portal"]
+              topologyKey: "topology.kubernetes.io/zone"
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: "topology.kubernetes.io/zone"
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app: pulseloyalty-admin-portal

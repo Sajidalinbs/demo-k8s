@@ -1,0 +1,12 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: pulseloyalty-admin-portal-pdb
+  namespace: pulseloyalty-apps
+  labels:
+    app: pulseloyalty-admin-portal
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: pulseloyalty-admin-portal

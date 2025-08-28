@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: pulseloyalty-admin-portal-svc
+  namespace: pulseloyalty-apps
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-type: "external"
+spec:
+  type: ClusterIP
+  selector:
+    app: pulseloyalty-admin-portal
+  ports:
+  - name: http
+    port: 80
+    targetPort: 4200
+    protocol: TCP
