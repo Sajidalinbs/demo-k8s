@@ -6,7 +6,7 @@ metadata:
   labels:
     app: pulseloyalty-admin-portal
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: pulseloyalty-admin-portal
